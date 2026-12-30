@@ -16,6 +16,7 @@ dev = [
 ]
 
 [project.scripts]
+agent-eval-ask = "agent_eval.cli:main"
 agent-eval-catalog = "agent_eval.catalog:main"
 
 [build-system]

@@ -38,13 +38,19 @@ class AnthropicClient:
         self._sdk = sdk or anthropic.Anthropic()
 
     def create(self, *, system: str, tools: list[dict], messages: list[Message]) -> Response:
-        response = self._sdk.messages.create(
-            model=self._model,
-            max_tokens=MAX_TOKENS,
-            system=system,
-            tools=tools,
-            messages=messages,
-        )
+        try:
+            response = self._sdk.messages.create(
+                model=self._model,
+                max_tokens=MAX_TOKENS,
+                system=system,
+                tools=tools,
+                messages=messages,
+            )
+        except TypeError as error:
+            # how the SDK reports missing credentials, before sending anything
+            if "authentication method" not in str(error):
+                raise
+            raise anthropic.AnthropicError("no API credentials; set ANTHROPIC_API_KEY") from error
         return response.to_dict(mode="json")
 
 
