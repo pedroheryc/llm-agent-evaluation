@@ -8,11 +8,11 @@ Part of a five-project MLOps portfolio.
 
 ## Status
 
-Milestone 1 in progress. This repo currently contains the skeleton and the catalog the
-agent will query:
+Milestone 1 in progress. This repo currently contains the catalog and the agent that
+queries it, with recorded runs that replay offline:
 
 - [x] Repo skeleton, uv lock, ruff, pytest, CI, seeded synthetic catalog (#1)
-- [ ] Catalog lookup tool and agent loop with replayable model client (#2)
+- [x] Catalog lookup tool and agent loop with replayable model client (#2)
 - [ ] Versioned evaluation cases and scorers (#3)
 - [ ] CI regression gate with readable diagnosis (#4)
 - [ ] Latency and cost tracking on real API runs (#5)
@@ -37,6 +37,33 @@ near-duplicate names. Why the catalog is synthetic and why prices are integer ce
 }
 ```
 
+## Agent
+
+The agent has one tool, `search_catalog(query, filters)`, and loops until the model
+answers, for at most six model calls. It answers from the search results and cites
+product ids as `[P0148]`. The loop talks to a `ModelClient`:
+
+- `AnthropicClient` calls the real API.
+- `ReplayClient` serves the responses saved in a recording, offline. The search itself
+  still runs against the catalog.
+
+```bash
+uv run --no-sync agent-eval-ask --replay evals/recordings/harbor-kettle-price.json
+```
+
+```text
+search_catalog({"query": "Harbor Kettle"}) -> P0148, P0178
+The Harbor Kettle costs $208.99 [P0148].
+```
+
+To ask the real API, set `ANTHROPIC_API_KEY` and choose a model. This costs money and
+never runs in CI. `--record` saves the run as a new recording:
+
+```bash
+uv run --no-sync agent-eval-ask --model <model-id> \
+  --question "Is the Pioneer Mouse in stock?" --record evals/recordings/pioneer-mouse.json
+```
+
 ## Quickstart
 
 Requires Python 3.11 or 3.12 and [uv](https://docs.astral.sh/uv/).
@@ -56,6 +83,7 @@ uv run --no-sync agent-eval-catalog --check   # -> data/catalog.json matches see
 | install | `uv sync --locked` |
 | tests | `uv run --no-sync pytest` |
 | lint | `uv run --no-sync ruff check . && uv run --no-sync ruff format --check .` |
+| replay a recorded run | `uv run --no-sync agent-eval-ask --replay <file>` |
 | verify the catalog | `uv run --no-sync agent-eval-catalog --check` |
 | regenerate the catalog | `uv run --no-sync agent-eval-catalog` |
 | relock dependencies | `uv lock` |
@@ -63,7 +91,9 @@ uv run --no-sync agent-eval-catalog --check   # -> data/catalog.json matches see
 ## Limitations
 
 - Synthetic catalog: it exercises the agent and the harness, not real retail data.
-- No agent or evaluation yet; see the status list above.
+- The one committed recording is hand-written in the API's response format (its `origin`
+  field says so). It tests the loop, not how well a real model answers.
+- No evaluation yet; see the status list above.
 
 ## License
 

@@ -18,8 +18,13 @@ same commit.
 ## Structure
 
 - `src/agent_eval/catalog.py` — seeded catalog generator and `agent-eval-catalog` CLI
+- `src/agent_eval/search.py` — `search_catalog` tool: schema, validation, matching
+- `src/agent_eval/clients.py` — `ModelClient` interface; API, replay and recording clients
+- `src/agent_eval/agent.py` — system prompt and agent loop
+- `src/agent_eval/cli.py` — `agent-eval-ask` CLI
+- `evals/recordings/` — model responses for replay; `origin` is `recorded` or `hand-written`
 - `data/catalog.json` — generated catalog; never edit by hand, regenerate from the seed
-- `tests/` — tests write into tmp dirs and never call a real model API
+- `tests/` — tests write into tmp dirs; `conftest.py` fails any test that opens a connection
 - `docs/decisions.md` — append a decision when making a non-obvious choice
 
 ## Conventions

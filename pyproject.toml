@@ -5,7 +5,9 @@ description = "Tool-using LLM agent over a synthetic product catalog, with a rep
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11,<3.13"
-dependencies = []
+dependencies = [
+    "anthropic>=2,<3",
+]
 
 [dependency-groups]
 dev = [
@@ -14,6 +16,7 @@ dev = [
 ]
 
 [project.scripts]
+agent-eval-ask = "agent_eval.cli:main"
 agent-eval-catalog = "agent_eval.catalog:main"
 
 [build-system]
