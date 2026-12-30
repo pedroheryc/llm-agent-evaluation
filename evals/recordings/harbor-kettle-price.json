@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "origin": "hand-written",
+  "question": "What is the price of the Harbor Kettle?",
+  "responses": [
+    {
+      "id": "msg_handwritten_1",
+      "type": "message",
+      "role": "assistant",
+      "model": "hand-written",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_handwritten_1",
+          "name": "search_catalog",
+          "input": {
+            "query": "Harbor Kettle"
+          }
+        }
+      ],
+      "stop_reason": "tool_use",
+      "stop_sequence": null,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "id": "msg_handwritten_2",
+      "type": "message",
+      "role": "assistant",
+      "model": "hand-written",
+      "content": [
+        {
+          "type": "text",
+          "text": "The Harbor Kettle costs $208.99 [P0148]."
+        }
+      ],
+      "stop_reason": "end_turn",
+      "stop_sequence": null,
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0
+      }
+    }
+  ]
+}
